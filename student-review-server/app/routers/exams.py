@@ -232,7 +232,7 @@ def submit_exam(
 
     record.score = total_score
     record.end_time = datetime.utcnow()
-    db.commit()
+    db.flush()
 
     return {
         "record_id": record.id,

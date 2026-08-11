@@ -48,7 +48,6 @@ def submit_answer(
             wrong.wrong_count += 1
         else:
             wrong = WrongQuestion(user_id=current_user.id, question_id=data.question_id, wrong_count=1)
-            db.add(wrong)
 
     db.commit()
     return AnswerResult(is_correct=is_correct, correct_answer=question.answer, analysis=question.analysis)
