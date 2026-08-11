@@ -26,10 +26,16 @@ request.interceptors.response.use(
     if (error.response) {
       const { status, data } = error.response
       if (status === 401) {
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
-        router.push('/login')
-        ElMessage.error('登录已过期，请重新登录')
+        // 登录接口返回 401 = 用户名或密码错误，不是 token 过期
+        const isLoginRequest = error.config?.url?.includes('/auth/login')
+        if (isLoginRequest) {
+          ElMessage.error(data.detail || '用户名或密码错误')
+        } else {
+          localStorage.removeItem('token')
+          localStorage.removeItem('user')
+          router.push('/login')
+          ElMessage.error('登录已过期，请重新登录')
+        }
       } else if (status === 403) {
         ElMessage.error(data.detail || '没有权限')
       } else {

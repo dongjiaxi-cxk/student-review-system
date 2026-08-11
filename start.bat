@@ -1,159 +1,161 @@
 @echo off
-chcp 65001 >nul 2>&1
-title å­¦ç”ŸæœŸæœ«å¤ä¹ åšé¢˜ç³»ç»Ÿ - å¯åŠ¨è„šæœ¬
+title Ñ§ÉúÆÚÄ©¸´Ï°×öÌâÏµÍ³ - Æô¶¯½Å±¾
 
-:: èŽ·å–è„šæœ¬æ‰€åœ¨ç›®å½•ï¼ˆæ”¯æŒä»»æ„è·¯å¾„ï¼‰
+:: »ñÈ¡½Å±¾ËùÔÚÄ¿Â¼£¨Ö§³ÖÈÎÒâÂ·¾¶£©
 set "PROJECT_DIR=%~dp0"
 
 echo ============================================
-echo   å­¦ç”ŸæœŸæœ«å¤ä¹ åšé¢˜ç³»ç»Ÿ - ä¸€é”®å¯åŠ¨
+echo   Ñ§ÉúÆÚÄ©¸´Ï°×öÌâÏµÍ³ - Ò»¼üÆô¶¯
 echo ============================================
 echo.
 
-:: 0. æ£€æŸ¥ Python çŽ¯å¢ƒ
-echo [0/4] æ£€æŸ¥ Python çŽ¯å¢ƒ...
-where python >nul 2>&1
-if %errorlevel% neq 0 (
-    where python3 >nul 2>&1
-    if %errorlevel% neq 0 (
-        echo       [é”™è¯¯] æœªæ‰¾åˆ° Pythonï¼
-        echo       è¯·å®‰è£… Python 3.8+ å¹¶ç¡®ä¿å·²æ·»åŠ åˆ°ç³»ç»Ÿ PATH
-        echo       ä¸‹è½½åœ°å€ï¼šhttps://www.python.org/downloads/
-        pause
-        exit /b 1
-    )
-    set "PYTHON=python3"
-) else (
-    set "PYTHON=python"
+:: 0. ¼ì²é Python »·¾³£¨ÓÅÏÈÊ¹ÓÃ Anaconda µÄ python£¬±ÜÃâ PATH ÖÐ¾É°æ Python ¸ÉÈÅ£©
+echo [0/4] ¼ì²é Python »·¾³...
+set "PYTHON="
+if exist "D:\anaconda\python.exe" set "PYTHON=D:\anaconda\python.exe"
+if not defined PYTHON (
+    if exist "%LOCALAPPDATA%\anaconda3\python.exe" set "PYTHON=%LOCALAPPDATA%\anaconda3\python.exe"
 )
-echo       Python å·²å°±ç»ª âœ“
+if not defined PYTHON (
+    where python >nul 2>&1
+    if %errorlevel% equ 0 set "PYTHON=python"
+)
+if not defined PYTHON (
+    echo       [´íÎó] Î´ÕÒµ½ Python£¡
+    echo       Çë°²×° Python 3.8+ ²¢È·±£ÒÑÌí¼Óµ½ÏµÍ³ PATH
+    echo       ÏÂÔØµØÖ·£ºhttps://www.python.org/downloads/
+    pause
+    exit /b 1
+)
+echo       Python: %PYTHON%
+%PYTHON% -c "import pydantic, fastapi; print('       ver: pydantic', pydantic.VERSION, 'fastapi', fastapi.__version__)" 2>nul || echo       [ÌáÊ¾] Î´ÄÜÈ·ÈÏ pydantic/fastapi£¬½«ÔÚºóÐø²½Öè´¦Àí
 
-:: 1. æ£€æŸ¥ MySQL æœåŠ¡
-echo [1/4] æ£€æŸ¥ MySQL æœåŠ¡...
+:: 1. ¼ì²é MySQL ·þÎñ
+echo [1/4] ¼ì²é MySQL ·þÎñ...
 sc query MySQL80 2>nul | findstr "RUNNING" >nul 2>&1
 if %errorlevel% neq 0 (
-    echo       MySQL æœªè¿è¡Œï¼Œæ­£åœ¨å¯åŠ¨...
+    echo       MySQL Î´ÔËÐÐ£¬ÕýÔÚÆô¶¯...
     powershell -Command "Start-Process powershell -Verb RunAs -ArgumentList '-Command', 'net start MySQL80; Start-Sleep 2'" -Wait 2>nul
     timeout /t 3 /nobreak >nul
     sc query MySQL80 2>nul | findstr "RUNNING" >nul 2>&1
     if %errorlevel% neq 0 (
-        echo       [é”™è¯¯] MySQL å¯åŠ¨å¤±è´¥ï¼è¯·æ‰‹åŠ¨å¯åŠ¨ MySQL80 æœåŠ¡ã€‚
-        echo       æ–¹æ³•ï¼šä»¥ç®¡ç†å‘˜èº«ä»½è¿è¡Œ CMDï¼Œè¾“å…¥ net start MySQL80
+        echo       [´íÎó] MySQL Æô¶¯Ê§°Ü£¡ÇëÊÖ¶¯Æô¶¯ MySQL80 ·þÎñ¡£
+        echo       ·½·¨£ºÒÔ¹ÜÀíÔ±Éí·ÝÔËÐÐ CMD£¬ÊäÈë net start MySQL80
         pause
         exit /b 1
     )
 )
-echo       MySQL æœåŠ¡æ­£å¸¸è¿è¡Œ âœ“
+echo       MySQL ·þÎñÕý³£ÔËÐÐ [OK]
 
-:: 2. æ£€æŸ¥ç«¯å£ 8000 æ˜¯å¦è¢«å ç”¨
-echo [2/4] æ£€æŸ¥åŽç«¯ç«¯å£ 8000...
+:: 2. ¼ì²é¶Ë¿Ú 8000 ÊÇ·ñ±»Õ¼ÓÃ
+echo [2/4] ¼ì²éºó¶Ë¶Ë¿Ú 8000...
 netstat -ano | findstr ":8000.*LISTENING" >nul 2>&1
 if %errorlevel% equ 0 (
-    echo       ç«¯å£ 8000 å·²è¢«å ç”¨ï¼Œæ­£åœ¨æ¸…ç†æ—§è¿›ç¨‹...
+    echo       ¶Ë¿Ú 8000 ÒÑ±»Õ¼ÓÃ£¬ÕýÔÚÇåÀí¾É½ø³Ì...
     for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8000.*LISTENING"') do (
         taskkill /F /PID %%a >nul 2>&1
     )
     timeout /t 2 /nobreak >nul
 )
-echo       ç«¯å£ 8000 å¯ç”¨ âœ“
+echo       ¶Ë¿Ú 8000 ¿ÉÓÃ [OK]
 
-:: 3. æ£€æŸ¥ .env é…ç½®æ–‡ä»¶
-echo [3/4] æ£€æŸ¥æ•°æ®åº“é…ç½®...
+:: 3. ¼ì²é .env ÅäÖÃÎÄ¼þ
+echo [3/4] ¼ì²éÊý¾Ý¿âÅäÖÃ...
 if not exist "%PROJECT_DIR%student-review-server\.env" (
     if exist "%PROJECT_DIR%student-review-server\.env.example" (
-        echo       æœªæ‰¾åˆ° .env æ–‡ä»¶ï¼Œæ­£åœ¨ä»Ž .env.example åˆ›å»º...
+        echo       Î´ÕÒµ½ .env ÎÄ¼þ£¬ÕýÔÚ´Ó .env.example ´´½¨...
         copy "%PROJECT_DIR%student-review-server\.env.example" "%PROJECT_DIR%student-review-server\.env" >nul 2>&1
-        echo       [æç¤º] å·²åˆ›å»º .env æ–‡ä»¶ï¼Œè¯·ç¼–è¾‘å¹¶å¡«å…¥ä½ çš„ MySQL å¯†ç ï¼
-        echo       æ–‡ä»¶ä½ç½®ï¼š%PROJECT_DIR%student-review-server\.env
+        echo       [ÌáÊ¾] ÒÑ´´½¨ .env ÎÄ¼þ£¬Çë±à¼­²¢ÌîÈëÄãµÄ MySQL ÃÜÂë£¡
+        echo       ÎÄ¼þÎ»ÖÃ£º%PROJECT_DIR%student-review-server\.env
         pause
         exit /b 1
     )
 )
-echo       æ•°æ®åº“é…ç½®å·²å°±ç»ª âœ“
+echo       Êý¾Ý¿âÅäÖÃÒÑ¾ÍÐ÷ [OK]
 
-:: 4. å®‰è£…åŽç«¯ä¾èµ–ï¼ˆé¦–æ¬¡è¿è¡Œæ—¶ï¼‰
-echo [4/4] æ£€æŸ¥åŽç«¯ä¾èµ–...
-%PYTHON% -c "import fastapi" >nul 2>&1
+:: 4. °²×°ºó¶ËÒÀÀµ£¨Ê×´ÎÔËÐÐÊ±£©
+echo [4/4] ¼ì²éºó¶ËÒÀÀµ...
+%PYTHON% -c "import fastapi; from pydantic import BaseModel; assert hasattr(BaseModel, 'model_validate'), 'Ðè pydantic v2'" >nul 2>&1
 if %errorlevel% neq 0 (
-    echo       é¦–æ¬¡è¿è¡Œï¼Œæ­£åœ¨å®‰è£…åŽç«¯ä¾èµ–...
+    echo       Ê×´ÎÔËÐÐ£¬ÕýÔÚ°²×°ºó¶ËÒÀÀµ...
     cd /d "%PROJECT_DIR%student-review-server"
     %PYTHON% -m pip install -r requirements.txt -q
     cd /d "%PROJECT_DIR%"
-    echo       åŽç«¯ä¾èµ–å®‰è£…å®Œæˆ âœ“
+    echo       ºó¶ËÒÀÀµ°²×°Íê³É [OK]
 ) else (
-    echo       åŽç«¯ä¾èµ–å·²å°±ç»ª âœ“
+    echo       ºó¶ËÒÀÀµÒÑ¾ÍÐ÷ [OK]
 )
 
-:: 5. å®‰è£…å‰ç«¯ä¾èµ–ï¼ˆé¦–æ¬¡è¿è¡Œæ—¶ï¼‰
-echo [5/5] æ£€æŸ¥å‰ç«¯ä¾èµ–...
+:: 5. °²×°Ç°¶ËÒÀÀµ£¨Ê×´ÎÔËÐÐÊ±£©
+echo [5/5] ¼ì²éÇ°¶ËÒÀÀµ...
 if not exist "%PROJECT_DIR%student-review-web\node_modules" (
-    echo       é¦–æ¬¡è¿è¡Œï¼Œæ­£åœ¨å®‰è£…å‰ç«¯ä¾èµ–...
+    echo       Ê×´ÎÔËÐÐ£¬ÕýÔÚ°²×°Ç°¶ËÒÀÀµ...
     cd /d "%PROJECT_DIR%student-review-web"
     call npm install
     cd /d "%PROJECT_DIR%"
-    echo       å‰ç«¯ä¾èµ–å®‰è£…å®Œæˆ âœ“
+    echo       Ç°¶ËÒÀÀµ°²×°Íê³É [OK]
 ) else (
-    echo       å‰ç«¯ä¾èµ–å·²å°±ç»ª âœ“
+    echo       Ç°¶ËÒÀÀµÒÑ¾ÍÐ÷ [OK]
 )
 
-:: 6. å¯åŠ¨åŽç«¯
+:: 6. Æô¶¯ºó¶Ë
 echo.
-echo --- æ­£åœ¨å¯åŠ¨æœåŠ¡ ---
-start "åŽç«¯æœåŠ¡" cmd /k "cd /d "%PROJECT_DIR%student-review-server" && echo åŽç«¯å¯åŠ¨ä¸­... && %PYTHON% -m uvicorn app.main:app --reload --port 8000"
+echo --- ÕýÔÚÆô¶¯·þÎñ ---
+start "ºó¶Ë·þÎñ" cmd /k "cd /d "%PROJECT_DIR%student-review-server" && echo ºó¶ËÆô¶¯ÖÐ... && %PYTHON% -m uvicorn app.main:app --reload --port 8000"
 
-:: ç­‰å¾…åŽç«¯å¯åŠ¨å®Œæˆ
-echo       ç­‰å¾…åŽç«¯å¯åŠ¨...
+:: µÈ´ýºó¶ËÆô¶¯Íê³É
+echo       µÈ´ýºó¶ËÆô¶¯...
 set /a retry=0
 :wait_backend
 timeout /t 2 /nobreak >nul
 curl -s -o nul http://127.0.0.1:8000/ 2>nul
 if %errorlevel% equ 0 (
-    echo       åŽç«¯æœåŠ¡å¯åŠ¨æˆåŠŸ âœ“
+    echo       ºó¶Ë·þÎñÆô¶¯³É¹¦ [OK]
     goto backend_ok
 )
 set /a retry+=1
 if %retry% lss 10 goto wait_backend
-echo       [è­¦å‘Š] åŽç«¯å¯åŠ¨è¶…æ—¶ï¼Œè¯·æ£€æŸ¥åŽç«¯çª—å£æ˜¯å¦æœ‰é”™è¯¯
+echo       [¾¯¸æ] ºó¶ËÆô¶¯³¬Ê±£¬Çë¼ì²éºó¶Ë´°¿ÚÊÇ·ñÓÐ´íÎó
 :backend_ok
 
-:: 7. å¯åŠ¨å‰ç«¯
-start "å‰ç«¯æœåŠ¡" cmd /k "cd /d "%PROJECT_DIR%student-review-web" && echo å‰ç«¯å¯åŠ¨ä¸­... && npm run serve"
+:: 7. Æô¶¯Ç°¶Ë
+start "Ç°¶Ë·þÎñ" cmd /k "cd /d "%PROJECT_DIR%student-review-web" && echo Ç°¶ËÆô¶¯ÖÐ... && npm run serve"
 
-:: ç­‰å¾…å‰ç«¯å¯åŠ¨å®Œæˆ
-echo       ç­‰å¾…å‰ç«¯å¯åŠ¨...
+:: µÈ´ýÇ°¶ËÆô¶¯Íê³É
+echo       µÈ´ýÇ°¶ËÆô¶¯...
 set /a retry=0
 :wait_frontend
 timeout /t 3 /nobreak >nul
 curl -s -o nul http://127.0.0.1:8080/ 2>nul
 if %errorlevel% equ 0 (
-    echo       å‰ç«¯æœåŠ¡å¯åŠ¨æˆåŠŸ âœ“
+    echo       Ç°¶Ë·þÎñÆô¶¯³É¹¦ [OK]
     goto frontend_ok
 )
 set /a retry+=1
 if %retry% lss 15 goto wait_frontend
-echo       [è­¦å‘Š] å‰ç«¯å¯åŠ¨è¶…æ—¶ï¼Œè¯·æ£€æŸ¥å‰ç«¯çª—å£æ˜¯å¦æœ‰é”™è¯¯
+echo       [¾¯¸æ] Ç°¶ËÆô¶¯³¬Ê±£¬Çë¼ì²éÇ°¶Ë´°¿ÚÊÇ·ñÓÐ´íÎó
 :frontend_ok
 
 echo.
 echo ============================================
-echo   æ‰€æœ‰æœåŠ¡å¯åŠ¨å®Œæˆï¼
+echo   ËùÓÐ·þÎñÆô¶¯Íê³É£¡
 echo ============================================
 echo.
-echo   å‰ç«¯åœ°å€ï¼šhttp://localhost:8080
-echo   åŽç«¯åœ°å€ï¼šhttp://localhost:8000
-echo   APIæ–‡æ¡£ï¼š http://localhost:8000/docs
+echo   Ç°¶ËµØÖ·£ºhttp://localhost:8080
+echo   ºó¶ËµØÖ·£ºhttp://localhost:8000
+echo   APIÎÄµµ£º http://localhost:8000/docs
 echo.
-echo   æµ‹è¯•è´¦å·ï¼š
-echo     ç®¡ç†å‘˜ï¼šadmin / admin123
-echo     å­¦  ç”Ÿï¼šstudent / 123456
+echo   ²âÊÔÕËºÅ£º
+echo     ¹ÜÀíÔ±£ºadmin / admin123
+echo     Ñ§  Éú£ºstudent / 123456
 echo.
-echo   æŒ‰ä»»æ„é”®æ‰“å¼€æµè§ˆå™¨...
+echo   °´ÈÎÒâ¼ü´ò¿ªä¯ÀÀÆ÷...
 pause >nul
 start http://localhost:8080
 
 echo.
-echo   æç¤ºï¼šå…³é—­æ­¤çª—å£ä¸ä¼šåœæ­¢æœåŠ¡
-echo   è¦åœæ­¢æœåŠ¡ï¼Œè¯·å…³é—­"åŽç«¯æœåŠ¡"å’Œ"å‰ç«¯æœåŠ¡"ä¸¤ä¸ªé»‘è‰²çª—å£
-echo   æˆ–è¿è¡Œ stop.bat
+echo   ÌáÊ¾£º¹Ø±Õ´Ë´°¿Ú²»»áÍ£Ö¹·þÎñ
+echo   ÒªÍ£Ö¹·þÎñ£¬Çë¹Ø±Õ"ºó¶Ë·þÎñ"ºÍ"Ç°¶Ë·þÎñ"Á½¸öºÚÉ«´°¿Ú
+echo   »òÔËÐÐ stop.bat
 echo.
 pause

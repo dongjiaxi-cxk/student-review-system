@@ -1,21 +1,28 @@
 @echo off
-chcp 65001 >nul 2>&1
-title åœæ­¢æœåŠ¡
+title Í£Ö¹·þÎñ
 
-echo æ­£åœ¨åœæ­¢æ‰€æœ‰æœåŠ¡...
+echo ÕýÔÚÍ£Ö¹ËùÓÐ·þÎñ...
 
-:: åœæ­¢åŽç«¯
+:: Í£Ö¹ºó¶Ë£¨ÏÈÉ±¼àÌý 8000 µÄ½ø³Ì£©
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8000.*LISTENING"') do (
     taskkill /F /PID %%a >nul 2>&1
 )
-echo   åŽç«¯æœåŠ¡å·²åœæ­¢
 
-:: åœæ­¢å‰ç«¯
+:: Í£Ö¹Ç°¶Ë
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8080.*LISTENING"') do (
     taskkill /F /PID %%a >nul 2>&1
 )
-echo   å‰ç«¯æœåŠ¡å·²åœæ­¢
+
+:: ²¹É± uvicorn --reload ²ÐÁô worker£¨ÃüÁîÐÐº¬ spawn_main µÄ¹Â¶ù python ½ø³Ì£©
+:: ËµÃ÷£ºwmic ÔÚ cmd Ç¶Ì×ÒýºÅÏÂ×éºÏÌõ¼þ»áÊ§Ð§£¬¸ÄÓÃ PowerShell ¶¨Î»
+powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' -and $_.CommandLine -like '*spawn_main*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+
+:: µÈ´ý¶Ë¿ÚÊÍ·Å
+timeout /t 2 /nobreak >nul
+
+echo   ºó¶Ë·þÎñÒÑÍ£Ö¹
+echo   Ç°¶Ë·þÎñÒÑÍ£Ö¹
 
 echo.
-echo æ‰€æœ‰æœåŠ¡å·²åœæ­¢ï¼
+echo ËùÓÐ·þÎñÒÑÍ£Ö¹£¡
 timeout /t 3 /nobreak >nul

@@ -7,7 +7,7 @@
           <el-tag type="danger" size="large">
             ⏱ 剩余时间：{{ formatTime(remaining) }}
           </el-tag>
-          <el-button type="danger" @click="handleSubmit" :loading="submitting">提交试卷</el-button>
+          <el-button type="danger" @click="handleSubmit(false)" :loading="submitting">提交试卷</el-button>
         </div>
       </div>
     </el-card>
